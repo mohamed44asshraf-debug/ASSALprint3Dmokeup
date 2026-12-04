@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>Assal Print | 3D Mockup Studio</title>
+  <style>
+    :root{--bg:#0b1020;--panel:#121a2b;--panel2:#182237;--line:#29364e;--muted:#91a0b8;--text:#f3f6fb;--accent:#8bceff;--accent2:#4b9fe4;--ok:#8ce0bf;--warn:#f3c87a}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+    body{overflow:hidden}
+    button,input,select{font:inherit}
+    .app{height:100dvh;display:grid;grid-template-rows:66px 1fr;min-height:0}
+    header{display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:#0e1525;gap:14px}
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#a8ddff,#4b92d3);display:grid;place-items:center;color:#0c1a2d;font-weight:900;font-size:18px;box-shadow:0 6px 20px #4b9fe433}
+    .brand h1{font-size:16px;margin:0 0 4px;font-weight:700}
+    .brand p{font-size:11px;color:var(--muted);margin:0}
+    .top-actions{display:flex;align-items:center;gap:8px}
+    .top-note{font-size:11px;color:var(--muted);white-space:nowrap}
+    .main{display:grid;grid-template-columns:minmax(0,1fr) 350px;direction:ltr;min-height:0}
+    .stage-wrap{direction:rtl;position:relative;min-width:0;min-height:0;padding:16px;background:radial-gradient(ellipse at 50% 42%,#23324a 0%,#131d30 42%,#0d1423 100%)}
+    #viewer{position:absolute;inset:16px;border:1px solid #2a3b57;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 32%,#273952 0%,#18263a 48%,#111a2a 100%);box-shadow:0 18px 60px #0005}
+    #viewer canvas{width:100%;height:100%;display:block;touch-action:none}
+    .stage-top{position:absolute;z-index:2;top:30px;left:30px;right:30px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+    .stage-chip{pointer-events:auto;display:flex;gap:6px;align-items:center;background:#0d1726cc;border:1px solid #40516a;border-radius:999px;padding:7px 11px;color:#dbe7f5;font-size:11px;backdrop-filter:blur(12px)}
+    .view-tools{display:flex;gap:6px;pointer-events:auto}
+    .view-tools button{background:#101c2ecc;border:1px solid #455974;color:#e7f0fb;border-radius:9px;padding:8px 11px;font-size:11px;cursor:pointer}
+    .view-tools button:hover,.view-tools button.active{background:#264362;border-color:#76b9ee}
+    .stage-bottom{position:absolute;z-index:2;bottom:30px;left:30px;right:30px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none}
+    .hint{font-size:11px;line-height:1.7;color:#d3deeb;background:#0b1422c9;border:1px solid #34455d;border-radius:12px;padding:9px 12px;max-width:290px;backdrop-filter:blur(10px)}
+    .zoom-tools{display:flex;gap:7px;pointer-events:auto}
+    .zoom-tools button{background:#101c2ecc;border:1px solid #455974;color:#e7f0fb;border-radius:10px;padding:9px 12px;cursor:pointer;font-size:12px}
+    aside{direction:rtl;min-height:0;overflow-y:auto;padding:18px 16px 26px;background:#101827;border-left:1px solid var(--line)}
+    .panel-head{margin-bottom:16px}
+    .panel-head h2{font-size:17px;margin:0 0 6px}
+    .panel-head p{font-size:11px;color:var(--muted);margin:0;line-height:1.6}
+    .section{padding:14px 0;border-top:1px solid var(--line)}
+    .section:first-of-type{border-top:0}
+    .section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;font-size:13px;font-weight:700}
+    .section-title span:last-child{font-size:10px;color:var(--muted);font-weight:400}
+    .side-switch{display:grid;grid-template-columns:1fr 1fr;background:#0a1120;border:1px solid var(--line);border-radius:11px;padding:4px;gap:4px}
+    .side-switch button{border:0;border-radius:8px;background:transparent;color:#aab8cb;padding:9px;cursor:pointer;font-size:12px}
+    .side-switch button.active{background:#284665;color:#fff;box-shadow:0 2px 10px #0004}
+    .upload-box{border:1px dashed #58708e;background:#152238;border-radius:13px;padding:14px;text-align:center;cursor:pointer;transition:.15s}
+    .upload-box:hover{border-color:#9bd5ff;background:#192b43}
+    .upload-symbol{font-size:23px;margin-bottom:5px}
+    .upload-box strong{display:block;font-size:12px;margin-bottom:5px}
+    .upload-box small{color:var(--muted);font-size:10px;line-height:1.6}
+    .upload-box input{display:none}
+    .file-meta{font-size:10px;color:var(--ok);margin-top:8px;min-height:14px;word-break:break-word}
+    .page-row{display:none;align-items:center;gap:8px;margin-top:10px;font-size:11px;color:var(--muted)}
+    .page-row select{background:#0b1422;color:#fff;border:1px solid var(--line);border-radius:8px;padding:6px;min-width:70px}
+    .control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 7px;font-size:11px;color:#d8e2ee}
+    .control-row output{color:var(--accent);font-size:11px;min-width:40px;text-align:left;direction:ltr}
+    input[type=range]{width:100%;accent-color:#83c5f6;cursor:pointer}
+    .range-labels{display:flex;justify-content:space-between;font-size:9px;color:#71819b;margin-top:2px}
+    .colors{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+    .swatch{height:29px;border:2px solid #56657a;border-radius:9px;cursor:pointer;position:relative}
+    .swatch.active{border-color:#b9e4ff;box-shadow:0 0 0 2px #6ba9db55}
+    .swatch.active:after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#111;font-weight:900;text-shadow:0 1px 2px #fff9}
+    .custom-color{display:flex;align-items:center;gap:9px;margin-top:11px;font-size:11px;color:var(--muted)}
+    .custom-color input{width:34px;height:28px;padding:0;border:0;background:transparent;cursor:pointer}
+    .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:11px;color:#d8e2ee}
+    .toggle-row input{accent-color:#80c3f4;width:16px;height:16px}
+    .btn{border:1px solid #40536e;background:#1a2a40;color:#f2f7fc;border-radius:10px;padding:9px 12px;font-size:11px;cursor:pointer;transition:.15s}
+    .btn:hover{background:#284665;border-color:#80c2f1}
+    .btn.primary{background:#5ca9e5;border-color:#80c5f2;color:#071726;font-weight:700}
+    .btn.primary:hover{background:#80c5f2}
+    .btn.ghost{background:transparent}
+    .btn.danger{color:#ffb7b7;border-color:#69414a;background:#2a1c28}
+    .btn.full{width:100%}
+    .btn-row{display:flex;gap:8px;margin-top:12px}
+    .btn-row .btn{flex:1}
+    .notice{border:1px solid #594b30;background:#251f17;color:#e8d7b6;border-radius:11px;padding:10px 11px;font-size:10px;line-height:1.7;margin-top:14px}
+    .status{font-size:10px;color:var(--muted);min-height:17px;margin-top:8px;line-height:1.5}
+    .foot{font-size:9px;color:#6f7f97;line-height:1.7;margin-top:14px}
+    .hidden{display:none!important}
+    @media(max-width:850px){
+      body{overflow:auto}
+      .app{height:auto;min-height:100dvh;grid-template-rows:58px auto}
+      header{padding:0 13px}
+      .brand h1{font-size:14px}.top-note{display:none}
+      .main{grid-template-columns:1fr;grid-template-rows:minmax(390px,55dvh) auto;direction:rtl}
+      .stage-wrap{min-height:390px;padding:10px}
+      #viewer{inset:10px;border-radius:15px}
+      .stage-top{top:20px;left:20px;right:20px;flex-wrap:wrap}
+      .stage-bottom{bottom:20px;left:20px;right:20px}
+      aside{border-left:0;border-top:1px solid var(--line);padding:16px 15px 26px;overflow:visible}
+    }
+    @media(max-width:430px){
+      .brand p{display:none}.logo{width:34px;height:34px}.stage-chip{font-size:10px}.view-tools button{padding:7px 8px;font-size:10px}.hint{max-width:210px;font-size:10px}.zoom-tools button{font-size:10px;padding:8px 9px}
+    }
+
+    /* Assal Print visual theme: charcoal + warm orange, matching the reference */
+    :root{--bg:#111111;--panel:#1d1d1d;--panel2:#242424;--line:#353535;--muted:#a5a5a5;--text:#f4f4f4;--accent:#f39a24;--accent2:#dc8014;--ok:#9bd5b0;--warn:#f2c17b}
+    html,body{background:#111;color:#f4f4f4}
+    header{background:#1c1c1c;border-bottom:3px solid #f39a24}
+    .logo{background:linear-gradient(135deg,#ffb23f,#e78313);color:#171717;box-shadow:0 6px 20px #f39a2433;border-radius:10px}
+    .stage-wrap{background:#111}
+    #viewer{border:1px solid #363636;background:radial-gradient(ellipse at 50% 32%,#303030 0%,#202020 48%,#151515 100%);box-shadow:0 18px 60px #0008}
+    .stage-chip,.view-tools button,.zoom-tools button{background:#202020dd;border-color:#444;color:#eee}
+    .view-tools button:hover,.view-tools button.active{background:#f39a24;border-color:#f39a24;color:#171717}
+    .hint{background:#1c1c1cdd;border-color:#414141;color:#ddd}
+    aside{background:#191919;border-left-color:#353535}
+    .section{border-top-color:#383838}
+    .side-switch{background:#121212;border-color:#3b3b3b}
+    .side-switch button{color:#aaa}
+    .side-switch button.active{background:#f39a24;color:#171717;box-shadow:0 2px 10px #0006}
+    .upload-box{background:#202020;border-color:#454545}
+    .upload-box:hover{border-color:#f39a24;background:#26221c}
+    .control-row{color:#e4e4e4}
+    .control-row output{color:#ffad32}
+    input[type=range]{accent-color:#f39a24}
+    .swatch{border-color:#666}
+    .swatch.active{border-color:#f39a24;box-shadow:0 0 0 2px #f39a2455}
+    .custom-color{color:#aaa}
+    .toggle-row{color:#ddd}
+    .toggle-row input{accent-color:#f39a24}
+    .btn{border-color:#484848;background:#292929;color:#f3f3f3}
+    .btn:hover{background:#383838;border-color:#f39a24}
+    .btn.primary{background:#f39a24;border-color:#f39a24;color:#171717}
+    .btn.primary:hover{background:#ffb13d;border-color:#ffb13d}
+    .btn.danger{color:#ffb7b7;border-color:#69414a;background:#2a1c28}
+    .notice{border-color:#76501f;background:#2a2116;color:#ead8bb}
+    .status{color:#aaa}
+    .foot{color:#888}
+    @media(max-width:850px){aside{border-top-color:#353535}}
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">A</div>
+      <div><h1>Assal Print</h1><p>Print Your Idea — اطبع فكرتك</p></div>
+    </div>
+    <div class="top-actions">
+      <span class="top-note">اسحب لتدوير التيشيرت • استخدم إصبعين للتقريب على الموبايل</span>
+      <button class="btn primary" id="exportBtn">حفظ صورة المعاينة</button>
+    </div>
+  </header>
+  <div class="main">
+    <main class="stage-wrap">
+      <div id="viewer" aria-label="معاينة التيشيرت ثلاثية الأبعاد"></div>
+      <div class="stage-top">
+        <div class="stage-chip" id="viewLabel">◉ عرض أمامي ثلاثي الأبعاد</div>
+        <div class="view-tools">
+          <button id="frontView" class="active">الأمام</button>
+          <button id="backView">الخلف</button>
+          <button id="autoRotate">تدوير تلقائي</button>
+        </div>
+      </div>
+      <div class="stage-bottom">
+        <div class="hint">حرّك الماوس أو اسحب بإصبعك لتدوير التيشيرت. اسحب بإصبعين أو استخدم عجلة الماوس للتقريب.</div>
+        <div class="zoom-tools">
+          <button id="resetView">إعادة ضبط العرض</button>
+        </div>
+      </div>
+    </main>
+    <aside>
+      <div class="panel-head">
+        <h2>تجهيز موك أب العميل</h2>
+        <p>ارفع التصميم، ظبّط مكانه على التيشيرت، وراجع الشكل من كل الزوايا قبل تشغيل الماكينة.</p>
+      </div>
+
+      <section class="section">
+        <div class="section-title"><span>1. اختار جهة التصميم</span><span>أمام / خلف</span></div>
+        <div class="side-switch">
+          <button class="active" data-side="front">واجهة التيشيرت</button>
+          <button data-side="back">ظهر التيشيرت</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title"><span>2. ارفع التصميم</span><span>PDF أو صورة</span></div>
+        <label class="upload-box" for="designFile">
+          <div class="upload-symbol">＋</div>
+          <strong>اضغط لاختيار ملف التصميم</strong>
+          <small>يدعم PDF و PNG و JPG و WebP<br>ملفات PDF متعددة الصفحات مدعومة</small>
+          <input id="designFile" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" />
+        </label>
+        <div id="fileMeta" class="file-meta">لم يتم رفع تصميم لهذه الجهة بعد.</div>
+        <div id="pageRow" class="page-row"><span>صفحة PDF:</span><select id="pdfPage"></select></div>
+        <div class="btn-row">
+          <button class="btn ghost" id="removeDesign">إزالة التصميم</button>
+          <button class="btn ghost" id="centerDesign">توسيط التصميم</button>
+        </div>
+        <div class="toggle-row"><label for="removeWhite">إزالة الخلفية البيضاء من التصميم</label><input type="checkbox" id="removeWhite" /></div>
+      </section>
+
+      <section class="section">
+        <div class="section-title"><span>3. ضبط مكان وحجم الطباعة</span><span>تعديل مباشر</span></div>
+        <div class="control-row"><label for="sizeRange">حجم التصميم</label><output id="sizeValue">60%</output></div>
+        <input id="sizeRange" type="range" min="15" max="100" value="60" />
+        <div class="range-labels"><span>أصغر</span><span>أكبر</span></div>
+
+        <div class="control-row"><label for="xRange">تحريك أفقي</label><output id="xValue">0%</output></div>
+        <input id="xRange" type="range" min="-100" max="100" value="0" />
+        <div class="range-labels"><span>يسار</span><span>يمين</span></div>
+
+        <div class="control-row"><label for="yRange">تحريك رأسي</label><output id="yValue">62%</output></div>
+        <input id="yRange" type="range" min="10" max="90" value="62" />
+        <div class="range-labels"><span>أسفل</span><span>أعلى</span></div>
+
+        <div class="control-row"><label for="rotateRange">تدوير التصميم</label><output id="rotateValue">0°</output></div>
+        <input id="rotateRange" type="range" min="-180" max="180" value="0" />
+      </section>
+
+      <section class="section">
+        <div class="section-title"><span>4. لون التيشيرت</span><span>اختر اللون</span></div>
+        <div class="colors" id="colorSwatches">
+          <button class="swatch active" data-color="#f4f3ed" style="background:#f4f3ed" aria-label="أبيض"></button>
+          <button class="swatch" data-color="#17191e" style="background:#17191e" aria-label="أسود"></button>
+          <button class="swatch" data-color="#263d63" style="background:#263d63" aria-label="كحلي"></button>
+          <button class="swatch" data-color="#6f7782" style="background:#6f7782" aria-label="رمادي"></button>
+          <button class="swatch" data-color="#8b343a" style="background:#8b343a" aria-label="نبيتي"></button>
+          <button class="swatch" data-color="#cbb99e" style="background:#cbb99e" aria-label="بيج"></button>
+        </div>
+        <div class="custom-color"><span>لون مخصص</span><input id="customColor" type="color" value="#f4f3ed" /></div>
+      </section>
+
+      <section class="section">
+        <button class="btn primary full" id="exportBtn2">حفظ صورة للعميل</button>
+        <div id="status" class="status">جاهز. ارفع التصميم للبدء.</div>
+        <div class="notice">مهم: دي معاينة شكلية ثلاثية الأبعاد لتقليل تجارب الطباعة، وليست ضمانًا دقيقًا للألوان أو المقاس النهائي. راجع مقاس الطباعة الفعلي ونوع القماش وإعدادات الماكينة قبل الإنتاج.</div>
+        <div class="foot">الملفات التي ترفعها تتم معالجتها داخل المتصفح ولا يتم إرسالها إلى خادم من خلال هذا التطبيق. لا يتم حفظ التصميم تلقائيًا بعد إغلاق الصفحة.</div>
+      </section>
+    </aside>
+  </div>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const viewer = $('viewer');
+  const statusEl = $('status');
+  const state = {
+    side: 'front', color: '#f4f3ed',
+    designs: {front: null, back: null},
+    pdfDoc: null, pdfSide: null, pdfName: '',
+    removeWhite: false,
+    size: 60, x: 0, y: 62, rotation: 0
+  };
+  let scene, camera, renderer, controls, bodyMaterial, shirtGroup, shirtMeshes=[];
+  let textureCanvas, textureCtx, shirtTexture, shirtColor = new THREE.Color(state.color);
+  const TW=2048, TH=2048;
+
+  function setStatus(msg, kind='normal') {
+    statusEl.textContent = msg;
+    statusEl.style.color = kind === 'error' ? '#ffaaaa' : kind === 'success' ? '#8ce0bf' : '#91a0b8';
+  }
+  function topY(s){ return 1.12 - 0.19 * Math.exp(-Math.pow(s/0.34,2)); }
+  function widthAt(t){
+    const stops=[[0,.70],[.18,.69],[.48,.76],[.76,.80],[1,.62]];
+    for(let i=0;i<stops.length-1;i++){
+      const [ta,wa]=stops[i], [tb,wb]=stops[i+1];
+      if(t<=tb){const q=(t-ta)/(tb-ta);return wa+(wb-wa)*q;}
+    }
+    return .62;
+  }
+  function depthAt(t){ return .16 + .055*Math.sin(Math.PI*t); }
+
+  function buildPanel(isFront){
+    const sx=36, sy=48, positions=[], uvs=[], indices=[];
+    for(let iy=0;iy<=sy;iy++){
+      const t=iy/sy;
+      for(let ix=0;ix<=sx;ix++){
+        const s=ix/sx*2-1;
+        const w=widthAt(t), y=-1.17+t*(topY(s)+1.17);
+        const bulge=.035*(1-s*s)*Math.sin(Math.PI*t);
+        const z=(depthAt(t)+bulge)*(isFront?1:-1);
+        positions.push(s*w,y,z);
+        const u=isFront?(s+1)*.25:(1-(s+1)*.25);
+        uvs.push(u,t);
+      }
+    }
+    for(let iy=0;iy<sy;iy++){
+      for(let ix=0;ix<sx;ix++){
+        const a=iy*(sx+1)+ix, b=a+1, c=a+(sx+1), d=c+1;
+        if(isFront) indices.push(a,b,c,b,d,c);
+        else indices.push(a,c,b,b,c,d);
+      }
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+    geo.setIndex(indices);geo.computeVertexNormals();
+    const mesh=new THREE.Mesh(geo,bodyMaterial);mesh.castShadow=true;mesh.receiveShadow=true;
+    return mesh;
+  }
+  function buildSideSeam(side){
+    const seg=48, p=[],idx=[];
+    const sign=side<0?-1:1;
+    for(let i=0;i<=seg;i++){
+      const t=i/seg,w=widthAt(t),y=-1.17+t*(1.12+1.17);
+      const x=sign*w,z=depthAt(t);
+      p.push(x,y,z, x,y,-z);
+    }
+    for(let i=0;i<seg;i++){
+      const a=i*2,b=a+1,c=a+2,d=a+3;
+      if(side<0)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d);
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(idx);g.computeVertexNormals();
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:state.color,roughness:.9,side:THREE.DoubleSide}));m.castShadow=true;m.receiveShadow=true;return m;
+  }
+  function makeSleeve(side){
+    const start=new THREE.Vector3(side*.62,.86,0);
+    const end=new THREE.Vector3(side*1.16,.36,0);
+    const dir=new THREE.Vector3().subVectors(start,end);
+    const len=dir.length();
+    const geo=new THREE.CylinderGeometry(.275,.205,len,32,8,false);
+    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:state.color,roughness:.9,metalness:0}));
+    mesh.position.copy(start).add(end).multiplyScalar(.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+    mesh.castShadow=true;mesh.receiveShadow=true;
+    return mesh;
+  }
+  function makeCuff(side){
+    const start=new THREE.Vector3(side*.62,.86,0), end=new THREE.Vector3(side*1.16,.36,0);
+    const axis=new THREE.Vector3().subVectors(end,start).normalize();
+    const cuff=new THREE.Mesh(new THREE.TorusGeometry(.205,.012,8,32),new THREE.MeshStandardMaterial({color:shadeColor(state.color,-.10),roughness:.95}));
+    cuff.position.copy(end);cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),axis);return cuff;
+  }
+  function shadeColor(hex,amount){
+    const c=new THREE.Color(hex);if(amount<0)c.multiplyScalar(1+amount);else c.lerp(new THREE.Color('#ffffff'),amount);return c;
+  }
+  function createScene(){
+    if(!window.THREE){setStatus('تعذر تحميل مكتبة العرض ثلاثي الأبعاد. افتح التطبيق مع اتصال بالإنترنت.', 'error');return;}
+    scene=new THREE.Scene();scene.background=new THREE.Color('#172338');
+    camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(2.6,1.25,4.6);
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.outputEncoding=THREE.sRGBEncoding;
+    viewer.appendChild(renderer.domElement);
+    controls=new THREE.OrbitControls(camera,renderer.domElement);
+    controls.enableDamping=true;controls.dampingFactor=.065;controls.target.set(0,-.02,0);
+    controls.minDistance=2.6;controls.maxDistance=7.5;controls.maxPolarAngle=Math.PI*.88;
+    scene.add(new THREE.HemisphereLight(0xdcecff,0x526078,1.0));
+    const key=new THREE.DirectionalLight(0xffffff,2.05);key.position.set(-3.2,5,4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;scene.add(key);
+    const fill=new THREE.DirectionalLight(0x9bc8f1,.75);fill.position.set(3,2,-4);scene.add(fill);
+    const rim=new THREE.PointLight(0xffffff,.35,10);rim.position.set(0,1.4,3);scene.add(rim);
+    const floor=new THREE.Mesh(new THREE.CircleGeometry(3.4,64),new THREE.MeshStandardMaterial({color:'#1c2b41',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.205;floor.receiveShadow=true;scene.add(floor);
+    textureCanvas=document.createElement('canvas');textureCanvas.width=TW;textureCanvas.height=TH;textureCtx=textureCanvas.getContext('2d',{willReadFrequently:true});
+    shirtTexture=new THREE.CanvasTexture(textureCanvas);shirtTexture.encoding=THREE.sRGBEncoding;shirtTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    bodyMaterial=new THREE.MeshStandardMaterial({map:shirtTexture,color:0xffffff,roughness:.92,metalness:0,side:THREE.DoubleSide});
+    shirtGroup=new THREE.Group();scene.add(shirtGroup);
+    rebuildShirt();updateTexture();
+    window.addEventListener('resize',resizeRenderer);resizeRenderer();
+    animate();
+  }
+  function rebuildShirt(){
+    while(shirtGroup.children.length){const child=shirtGroup.children[0];shirtGroup.remove(child);if(child.geometry)child.geometry.dispose();if(child.material&&child.material!==bodyMaterial)child.material.dispose();}
+    shirtMeshes=[];
+    const front=buildPanel(true),back=buildPanel(false);shirtGroup.add(front,back);shirtMeshes.push(front,back);
+    const sideL=buildSideSeam(-1),sideR=buildSideSeam(1);shirtGroup.add(sideL,sideR);shirtMeshes.push(sideL,sideR);
+    const sleeveL=makeSleeve(-1),sleeveR=makeSleeve(1);shirtGroup.add(sleeveL,sleeveR);shirtMeshes.push(sleeveL,sleeveR);
+    const cuffL=makeCuff(-1),cuffR=makeCuff(1);shirtGroup.add(cuffL,cuffR);
+    const neck=new THREE.Mesh(new THREE.TorusGeometry(.205,.035,12,56),new THREE.MeshStandardMaterial({color:shadeColor(state.color,-.06),roughness:.95}));neck.rotation.x=Math.PI/2;neck.position.set(0,.99,0);shirtGroup.add(neck);
+    const hem=new THREE.Mesh(new THREE.TorusGeometry(.69,.012,8,72),new THREE.MeshStandardMaterial({color:shadeColor(state.color,-.07),roughness:1}));hem.position.y=-1.155;hem.rotation.x=Math.PI/2;hem.scale.set(1,.28,1);shirtGroup.add(hem);
+  }
+  function updateColorMaterials(){
+    const c=new THREE.Color(state.color);
+    shirtMeshes.forEach((m)=>{if(m!==shirtMeshes[0]&&m!==shirtMeshes[1]){m.material.color.copy(c);}});
+    shirtGroup.children.forEach((m)=>{
+      if(m.material && m.material!==bodyMaterial && m.material.color){
+        const isNeckOrCuff = m.geometry && (m.geometry.type==='TorusGeometry');
+        if(isNeckOrCuff)m.material.color.copy(shadeColor(state.color,-.065));
+      }
+    });
+  }
+  function removeWhitePixels(canvas){
+    const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;
+    const cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(canvas,0,0);
+    try{
+      const im=cx.getImageData(0,0,c.width,c.height),d=im.data;
+      for(let i=0;i<d.length;i+=4){if(d[i]>245&&d[i+1]>245&&d[i+2]>245){d[i+3]=0;}}
+      cx.putImageData(im,0,0);
+    }catch(e){}
+    return c;
+  }
+  function drawDesign(ctx,design,side){
+    if(!design)return;
+    const source=state.removeWhite?removeWhitePixels(design):design;
+    const maxW=790*(state.size/100),maxH=900*(state.size/100);
+    const ratio=source.width/source.height;
+    let w=maxW,h=w/ratio;if(h>maxH){h=maxH;w=h*ratio;}
+    const panelX=side==='front'?0:TW/2;
+    const centerX=panelX+TW/4+(state.x/100)*205;
+    const centerY=TH*(1-state.y/100);
+    ctx.save();ctx.translate(centerX,centerY);ctx.rotate(state.rotation*Math.PI/180);
+    ctx.drawImage(source,-w/2,-h/2,w,h);ctx.restore();
+  }
+  function updateTexture(){
+    if(!textureCtx)return;
+    const ctx=textureCtx;
+    ctx.clearRect(0,0,TW,TH);ctx.fillStyle=state.color;ctx.fillRect(0,0,TW,TH);
+    // Very subtle fabric grain; kept faint so it does not compete with artwork.
+    ctx.save();ctx.globalAlpha=.035;ctx.strokeStyle=state.color.toLowerCase()==='#17191e'?'#ffffff':'#41516a';ctx.lineWidth=1;
+    for(let y=0;y<TH;y+=9){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(TW,y);ctx.stroke();}ctx.restore();
+    drawDesign(ctx,state.designs.front,'front');drawDesign(ctx,state.designs.back,'back');
+    shirtTexture.needsUpdate=true;
+    if(bodyMaterial)bodyMaterial.needsUpdate=true;
+  }
+  function resizeRenderer(){
+    if(!renderer||!camera)return;
+    const w=Math.max(1,viewer.clientWidth),h=Math.max(1,viewer.clientHeight);
+    camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+  }
+  function animate(){
+    requestAnimationFrame(animate);if(controls)controls.update();if(renderer&&scene&&camera)renderer.render(scene,camera);
+  }
+  function cameraView(side){
+    if(!camera||!controls)return;
+    if(side==='back')camera.position.set(0,.08,-4.65);else camera.position.set(0,.08,4.65);
+    controls.target.set(0,-.02,0);controls.update();
+    $('frontView').classList.toggle('active',side==='front');$('backView').classList.toggle('active',side==='back');
+    $('viewLabel').textContent=side==='front'?'◉ عرض أمامي ثلاثي الأبعاد':'◉ عرض خلفي ثلاثي الأبعاد';
+  }
+  function setSide(side){
+    state.side=side;
+    document.querySelectorAll('[data-side]').forEach(b=>b.classList.toggle('active',b.dataset.side===side));
+    $('fileMeta').textContent=state.designs[side] ? (state.designs[side].name||'التصميم مضاف لهذه الجهة.') : 'لم يتم رفع تصميم لهذه الجهة بعد.';
+    const isPdf=state.pdfDoc && state.pdfSide===side;
+    $('pageRow').style.display=isPdf?'flex':'none';
+    if(isPdf)$('pdfPage').value=String(state.pdfPage||1);
+    updateTexture();
+  }
+  function syncControls(){
+    $('sizeRange').value=state.size;$('sizeValue').textContent=state.size+'%';
+    $('xRange').value=state.x;$('xValue').textContent=state.x+'%';
+    $('yRange').value=state.y;$('yValue').textContent=state.y+'%';
+    $('rotateRange').value=state.rotation;$('rotateValue').textContent=state.rotation+'°';
+    $('removeWhite').checked=state.removeWhite;
+  }
+  function imageToCanvas(img){
+    const c=document.createElement('canvas');c.width=img.naturalWidth||img.width;c.height=img.naturalHeight||img.height;
+    c.getContext('2d').drawImage(img,0,0);return c;
+  }
+  async function loadFile(file){
+    if(!file)return;
+    setStatus('جارٍ تجهيز التصميم...');
+    try{
+      state.pdfDoc=null;state.pdfSide=null;$('pageRow').style.display='none';
+      if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
+        if(!window.pdfjsLib)throw new Error('مكتبة قراءة PDF لم يتم تحميلها. تأكد من الاتصال بالإنترنت.');
+        pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+        const bytes=await file.arrayBuffer();
+        const doc=await pdfjsLib.getDocument({data:bytes}).promise;
+        state.pdfDoc=doc;state.pdfSide=state.side;state.pdfName=file.name;state.pdfPage=1;
+        const sel=$('pdfPage');sel.innerHTML='';
+        for(let p=1;p<=doc.numPages;p++){const opt=document.createElement('option');opt.value=String(p);opt.textContent=p;sel.appendChild(opt);}
+        $('pageRow').style.display='flex';
+        await renderPdfPage(1);
+        $('fileMeta').textContent=`${file.name} — ${doc.numPages} صفحة`;
+      }else if(file.type.startsWith('image/')){
+        const url=URL.createObjectURL(file);
+        const img=new Image();
+        await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('تعذر فتح الصورة.'));img.src=url;});
+        const canvas=imageToCanvas(img);canvas.name=file.name;state.designs[state.side]=canvas;
+        $('fileMeta').textContent=`${file.name} — ${img.naturalWidth} × ${img.naturalHeight}`;
+        $('pageRow').style.display='none';
+      }else{throw new Error('نوع الملف غير مدعوم. استخدم PDF أو PNG أو JPG أو WebP.');}
+      updateTexture();setStatus('تم تحميل التصميم. راجع حجمه ومكانه على التيشيرت.','success');
+    }catch(err){console.error(err);setStatus(err.message||'حدث خطأ أثناء قراءة الملف.','error');}
+  }
+  async function renderPdfPage(pageNum){
+    if(!state.pdfDoc)return;
+    const page=await state.pdfDoc.getPage(pageNum);
+    const vp=page.getViewport({scale:2});
+    const canvas=document.createElement('canvas');canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);
+    await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
+    canvas.name=state.pdfName+` — صفحة ${pageNum}`;state.designs[state.pdfSide]=canvas;state.pdfPage=pageNum;
+    $('fileMeta').textContent=`${state.pdfName} — صفحة ${pageNum} من ${state.pdfDoc.numPages}`;
+    updateTexture();setStatus('تم تحديث صفحة التصميم من ملف PDF.','success');
+  }
+  function exportImage(){
+    if(!renderer){setStatus('المعاينة لم تجهز بعد.','error');return;}
+    renderer.render(scene,camera);
+    try{
+      const link=document.createElement('a');link.download='tshirt-mockup-preview.png';link.href=renderer.domElement.toDataURL('image/png');link.click();
+      setStatus('تم تجهيز صورة المعاينة للحفظ.','success');
+    }catch(e){setStatus('تعذر حفظ الصورة من المتصفح الحالي.','error');}
+  }
+
+  // UI wiring
+  $('designFile').addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value='';});
+  document.querySelectorAll('[data-side]').forEach(b=>b.addEventListener('click',()=>setSide(b.dataset.side)));
+  $('pdfPage').addEventListener('change',e=>renderPdfPage(Number(e.target.value)));
+  $('sizeRange').addEventListener('input',e=>{state.size=Number(e.target.value);$('sizeValue').textContent=state.size+'%';updateTexture();});
+  $('xRange').addEventListener('input',e=>{state.x=Number(e.target.value);$('xValue').textContent=state.x+'%';updateTexture();});
+  $('yRange').addEventListener('input',e=>{state.y=Number(e.target.value);$('yValue').textContent=state.y+'%';updateTexture();});
+  $('rotateRange').addEventListener('input',e=>{state.rotation=Number(e.target.value);$('rotateValue').textContent=state.rotation+'°';updateTexture();});
+  $('removeWhite').addEventListener('change',e=>{state.removeWhite=e.target.checked;updateTexture();});
+  $('centerDesign').addEventListener('click',()=>{state.x=0;state.rotation=0;syncControls();updateTexture();});
+  $('removeDesign').addEventListener('click',()=>{
+    state.designs[state.side]=null;
+    if(state.pdfSide===state.side){state.pdfDoc=null;state.pdfSide=null;$('pageRow').style.display='none';}
+    $('fileMeta').textContent='تمت إزالة التصميم من هذه الجهة.';updateTexture();setStatus('تمت إزالة التصميم من الجهة المحددة.');
+  });
+  document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{
+    state.color=b.dataset.color;$('customColor').value=state.color;
+    document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('active',x===b));
+    rebuildShirt();updateTexture();
+  }));
+  $('customColor').addEventListener('input',e=>{
+    state.color=e.target.value;document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));
+    rebuildShirt();updateTexture();
+  });
+  $('frontView').addEventListener('click',()=>cameraView('front'));
+  $('backView').addEventListener('click',()=>cameraView('back'));
+  $('autoRotate').addEventListener('click',()=>{
+    controls.autoRotate=!controls.autoRotate;$('autoRotate').classList.toggle('active',controls.autoRotate);
+  });
+  $('resetView').addEventListener('click',()=>{controls.autoRotate=false;$('autoRotate').classList.remove('active');camera.position.set(2.6,1.25,4.6);controls.target.set(0,-.02,0);controls.update();});
+  $('exportBtn').addEventListener('click',exportImage);$('exportBtn2').addEventListener('click',exportImage);
+
+  if(!window.THREE){setStatus('مكتبات التطبيق لم تُحمّل. افتح الملف مع اتصال بالإنترنت ثم حدّث الصفحة.','error');}
+  else createScene();
+})();
+</script>
+</body>
+</html>
